@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Smart Crop Monitoring System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f3f8f4;--card:#fff;--tx:#15281c;--mut:#5b6e61;--g1:#14532d;--g2:#4ade80;--bl:#0369a1;--bd:#d8e6dc;--ok:#16a34a;--wa:#d97706;--cr:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a12;--card:#16261c;--tx:#e6f2ea;--mut:#9bb3a2;--bd:#26402f;--g1:#052e16;--bl:#38bdf8}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif;line-height:1.5}
+body.te{font-family:"Noto Sans Telugu",Inter,sans-serif}
+header{background:var(--g1);color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header b{font-size:1rem}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--bd)}
+nav a{white-space:nowrap;padding:7px 12px;border-radius:999px;color:var(--tx);text-decoration:none;font-size:.85rem}
+nav a.on{background:var(--g1);color:#fff}
+button,.btn{border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:.85rem;cursor:pointer;background:var(--bl);color:#fff}
+button.g{background:var(--ok)}button.r{background:var(--cr)}button.o{background:transparent;color:inherit;border:1px solid currentColor}
+button.on{outline:3px solid var(--g2)}button:disabled{opacity:.5}
+main{max-width:1100px;margin:auto;padding:14px}
+.demo{background:#fef3c7;color:#78350f;padding:8px 12px;border-radius:10px;font-size:.82rem;margin-bottom:12px;border:1px solid #f59e0b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;animation:up .4s both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.card h3{margin:0 0 4px;font-size:.8rem;color:var(--mut);font-weight:600}.big{font-size:1.6rem;font-weight:700}
+.hero{background:linear-gradient(135deg,var(--g1),#0c4a6e);color:#fff;border-radius:20px;padding:28px 18px;margin-bottom:14px}
+.hero h1{margin:0 0 8px;font-size:1.7rem}.hero p{max-width:560px;opacity:.9}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:.78rem}
+.ok{background:var(--ok)}.wa{background:var(--wa)}.cr{background:var(--cr)}.bl{background:var(--bl)}
+.tank{width:110px;height:170px;border:3px solid var(--bl);border-radius:10px 10px 22px 22px;position:relative;overflow:hidden;margin:auto;background:var(--bg)}
+.tank i{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(#38bdf8,#0369a1);transition:height 1s;animation:wv 3s infinite alternate}
+@keyframes wv{to{filter:brightness(1.15)}}
+.step{display:flex;gap:10px;align-items:flex-start}.step span{background:var(--g1);color:#fff;border-radius:50%;min-width:28px;height:28px;display:grid;place-items:center;font-size:.8rem;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(74,222,128,.3)}}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{padding:7px;border-bottom:1px solid var(--bd);text-align:left}
+.sc{overflow-x:auto}input,select,textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);max-width:100%}
+.al{border-left:5px solid;padding:8px 10px;margin:6px 0;border-radius:8px;background:var(--bg)}.al.ok{border-color:var(--ok);color:inherit;background:var(--bg)}.al.wa{border-color:var(--wa);background:var(--bg)}.al.cr{border-color:var(--cr);background:var(--bg)}.al.un{font-weight:700}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#111;color:#fff;padding:12px;border-radius:12px;display:none;z-index:9}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:18px}
+canvas{max-height:260px}
+</style></head><body><header id="hd"></header><nav id="nv"></nav><main id="app"></main><footer id="ft"></footer><div id="toast" role="status"></div>
+<script>
+const T={en:{brand:"Smart Crop Monitoring System",home:"Home",dashboard:"Dashboard",water:"Water Level",rain:"Rainfall",gate:"Gate Control",alerts:"Alerts",farmer:"Farmer View",sensors:"Sensors",analytics:"Analytics",login:"Login",logout:"Logout",user:"Username",pass:"Password",demo:"DEMO MODE: these are sample readings. No real IoT sensors or gate hardware are connected.",tag:"Smart water level, rainfall and drainage gate monitoring for flood prevention.",start:"Get Started",intro:"About the project",introT:"ESP32 sensors measure rainfall and pond or canal water level, send data over MQTT, and the system helps farmers and administrators prevent floods.",how:"How the system works",feat:"Main features",f1:"Live water level and rainfall",f2:"Drainage gate monitoring with safety checks",f3:"Flood alerts in Telugu and English",f4:"Sensor management and reports",ben:"Benefits for farmers",benT:"Early flood warning, less crop loss, and clear water status in simple language.",contact:"Contact: Swarnandhra College of Engineering and Technology, CSE Department",s1:"Rainfall occurs",s2:"Rain sensor detects rainfall",s3:"Water level sensor measures pond or canal level",s4:"ESP32 sends data to the website",s5:"System checks threshold and drainage safety conditions",s6:"Authorized control sends command to the gate",s7:"Gate position feedback confirms the operation",s8:"Dashboard updates water level and gate status",s9:"Alerts are sent to administrators and farmers",level:"Water level",rainfall:"Rainfall",flow:"Water flow",temp:"Temperature",gstat:"Gate status",conn:"Sensor connection",risk:"Flood risk",sys:"System status",low:"Low",medium:"Medium",high:"High",critical:"Critical",normal:"Normal",warning:"Warning",refresh:"Refresh",updated:"Updated",rising:"Rising",falling:"Falling",steady:"Steady",recent:"Recent alerts",daily:"Daily",weekly:"Weekly",monthly:"Monthly",thr:"Warning thresholds (%)",thH:"High",thC:"Critical",save:"Save",saved:"Thresholds saved",bad:"High must be lower than Critical, both between 1 and 100",auto:"Automatic",manual:"Manual",open:"Open",close:"Close",estop:"Emergency stop",confirm:"Send this command to the gate?",noHw:"No hardware connected. Command was NOT sent (demo mode).",needLogin:"Log in as administrator first.",fb:"Hardware feedback: none (position unconfirmed)",log:"Gate activity",lb:"Blocked",mode:"Mode",markRead:"Mark all as read",clear:"Clear all",none:"Nothing here",unread:"unread",a_high:"High water level: {v}%",a_crit:"Critical water level: {v}%",a_rain:"Heavy rainfall: {v} mm/h",a_sens:"Sensor disconnected: {v}",sms:"SMS and email alerts: not configured (set up in backend)",fcast:"Weather forecast API: not connected",online:"Online (demo)",offline:"Offline",ok:"OK",add:"Add sensor",del:"Delete",id:"ID",type:"Type",loc:"Location",status:"Status",last:"Last update",wl:"Water level",rs:"Rain",ts:"Temperature",fs:"Flow",req:"All fields are required",added:"Sensor added",deleted:"Sensor deleted",csv:"Download CSV",pdf:"Download PDF",print:"Print report",range:"Range",wlA:"Water level (%)",rA:"Rainfall (mm)",pred:"Demo prediction (not a trained AI model)",predT:"Level may reach {v}% in 6 hours",hello:"Welcome",wrong:"Wrong username or password",pdfN:"Print dialog opened: choose Save as PDF",farmerQ:"How much water?",safe:"Safe",watch:"Be careful",danger:"Danger! Move away from the water",footer:"Smart Crop Monitoring System, demo build",csvBox:"Copy this CSV text (direct download is blocked here)",days:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]},
+te:{brand:"స్మార్ట్ క్రాప్ మానిటరింగ్ సిస్టమ్",home:"హోమ్",dashboard:"డాష్‌బోర్డ్",water:"నీటి మట్టం",rain:"వర్షపాతం",gate:"గేట్ నియంత్రణ",alerts:"హెచ్చరికలు",farmer:"రైతు వీక్షణ",sensors:"సెన్సార్లు",analytics:"విశ్లేషణ",login:"లాగిన్",logout:"లాగౌట్",user:"వినియోగదారు పేరు",pass:"పాస్‌వర్డ్",demo:"డెమో మోడ్: ఇవి నమూనా విలువలు. నిజమైన IoT సెన్సార్లు లేదా గేట్ హార్డ్‌వేర్ కనెక్ట్ కాలేదు.",tag:"వరదల నివారణ కోసం నీటి మట్టం, వర్షపాతం మరియు డ్రైనేజీ గేట్ల స్మార్ట్ పర్యవేక్షణ.",start:"ప్రారంభించండి",intro:"ప్రాజెక్ట్ గురించి",introT:"ESP32 సెన్సార్లు వర్షపాతాన్ని, చెరువు లేదా కాలువ నీటి మట్టాన్ని కొలిచి MQTT ద్వారా డేటా పంపుతాయి. రైతులు మరియు అడ్మిన్లు వరదలను నివారించడానికి ఈ వ్యవస్థ సహాయపడుతుంది.",how:"వ్యవస్థ ఎలా పనిచేస్తుంది",feat:"ప్రధాన లక్షణాలు",f1:"లైవ్ నీటి మట్టం మరియు వర్షపాతం",f2:"భద్రతా తనిఖీలతో డ్రైనేజీ గేట్ పర్యవేక్షణ",f3:"తెలుగు మరియు ఇంగ్లీషులో వరద హెచ్చరికలు",f4:"సెన్సార్ నిర్వహణ మరియు నివేదికలు",ben:"రైతులకు ప్రయోజనాలు",benT:"ముందస్తు వరద హెచ్చరిక, తక్కువ పంట నష్టం, సులభమైన భాషలో నీటి స్థితి.",contact:"సంప్రదించండి: స్వర్ణాంధ్ర ఇంజనీరింగ్ కళాశాల, CSE విభాగం",s1:"వర్షం కురుస్తుంది",s2:"రెయిన్ సెన్సార్ వర్షాన్ని గుర్తిస్తుంది",s3:"నీటి మట్టం సెన్సార్ చెరువు లేదా కాలువ మట్టాన్ని కొలుస్తుంది",s4:"ESP32 డేటాను వెబ్‌సైట్‌కు పంపుతుంది",s5:"వ్యవస్థ పరిమితి మరియు డ్రైనేజీ భద్రతా పరిస్థితులను తనిఖీ చేస్తుంది",s6:"అధికారం ఉన్న నియంత్రణ గేట్‌కు ఆదేశం పంపుతుంది",s7:"గేట్ స్థానం ఫీడ్‌బ్యాక్ చర్యను నిర్ధారిస్తుంది",s8:"డాష్‌బోర్డ్ నీటి మట్టం మరియు గేట్ స్థితిని నవీకరిస్తుంది",s9:"అడ్మిన్లకు మరియు రైతులకు హెచ్చరికలు పంపబడతాయి",level:"నీటి మట్టం",rainfall:"వర్షపాతం",flow:"నీటి ప్రవాహం",temp:"ఉష్ణోగ్రత",gstat:"గేట్ స్థితి",conn:"సెన్సార్ కనెక్షన్",risk:"వరద ప్రమాదం",sys:"సిస్టమ్ స్థితి",low:"తక్కువ",medium:"మధ్యస్థం",high:"ఎక్కువ",critical:"ప్రమాదకరం",normal:"సాధారణం",warning:"హెచ్చరిక",refresh:"రిఫ్రెష్",updated:"నవీకరించబడింది",rising:"పెరుగుతోంది",falling:"తగ్గుతోంది",steady:"స్థిరంగా ఉంది",recent:"ఇటీవలి హెచ్చరికలు",daily:"రోజువారీ",weekly:"వారపు",monthly:"నెలవారీ",thr:"హెచ్చరిక పరిమితులు (%)",thH:"ఎక్కువ",thC:"ప్రమాదకరం",save:"సేవ్ చేయి",saved:"పరిమితులు సేవ్ అయ్యాయి",bad:"ఎక్కువ విలువ ప్రమాదకర విలువ కంటే తక్కువగా ఉండాలి, రెండూ 1 నుండి 100 మధ్య ఉండాలి",auto:"ఆటోమేటిక్",manual:"మాన్యువల్",open:"తెరువు",close:"మూసివేయి",estop:"అత్యవసర ఆపు",confirm:"ఈ ఆదేశాన్ని గేట్‌కు పంపాలా?",noHw:"హార్డ్‌వేర్ కనెక్ట్ కాలేదు. ఆదేశం పంపబడలేదు (డెమో మోడ్).",needLogin:"ముందుగా అడ్మిన్‌గా లాగిన్ అవ్వండి.",fb:"హార్డ్‌వేర్ ఫీడ్‌బ్యాక్: లేదు (స్థానం నిర్ధారణ కాలేదు)",log:"గేట్ కార్యకలాపాలు",lb:"నిలిపివేయబడింది",mode:"మోడ్",markRead:"అన్నీ చదివినట్లు గుర్తించు",clear:"అన్నీ తొలగించు",none:"ఏమీ లేదు",unread:"చదవనివి",a_high:"నీటి మట్టం ఎక్కువ: {v}%",a_crit:"నీటి మట్టం ప్రమాదకరం: {v}%",a_rain:"భారీ వర్షం: {v} మి.మీ/గంట",a_sens:"సెన్సార్ డిస్‌కనెక్ట్ అయింది: {v}",sms:"SMS మరియు ఇమెయిల్ హెచ్చరికలు: కాన్ఫిగర్ చేయలేదు (బ్యాకెండ్‌లో సెట్ చేయండి)",fcast:"వాతావరణ సూచన API: కనెక్ట్ కాలేదు",online:"ఆన్‌లైన్ (డెమో)",offline:"ఆఫ్‌లైన్",ok:"బాగుంది",add:"సెన్సార్ జోడించు",del:"తొలగించు",id:"ఐడి",type:"రకం",loc:"ప్రదేశం",status:"స్థితి",last:"చివరి నవీకరణ",wl:"నీటి మట్టం",rs:"వర్షం",ts:"ఉష్ణోగ్రత",fs:"ప్రవాహం",req:"అన్ని వివరాలు అవసరం",added:"సెన్సార్ జోడించబడింది",deleted:"సెన్సార్ తొలగించబడింది",csv:"CSV డౌన్‌లోడ్",pdf:"PDF డౌన్‌లోడ్",print:"నివేదిక ప్రింట్",range:"కాలం",wlA:"నీటి మట్టం (%)",rA:"వర్షపాతం (మి.మీ)",pred:"డెమో అంచనా (శిక్షణ పొందిన AI మోడల్ కాదు)",predT:"6 గంటల్లో మట్టం {v}% చేరవచ్చు",hello:"స్వాగతం",wrong:"వినియోగదారు పేరు లేదా పాస్‌వర్డ్ తప్పు",pdfN:"ప్రింట్ విండో తెరుచుకుంది: PDFగా సేవ్ చేయి ఎంచుకోండి",farmerQ:"నీరు ఎంత ఉంది?",safe:"సురక్షితం",watch:"జాగ్రత్తగా ఉండండి",danger:"ప్రమాదం! నీటికి దూరంగా వెళ్ళండి",footer:"స్మార్ట్ క్రాప్ మానిటరింగ్ సిస్టమ్, డెమో వెర్షన్",csvBox:"ఈ CSV టెక్స్ట్‌ను కాపీ చేయండి (ఇక్కడ నేరుగా డౌన్‌లోడ్ నిరోధించబడింది)",days:["ఆది","సోమ","మంగళ","బుధ","గురు","శుక్ర","శని"]}};
+const st=(k,v)=>{try{return localStorage[k]}catch(e){return null}};
+let L=st('lang')==='te'?'te':'en';const t=k=>T[L][k]??T.en[k]??k;
+const S={lvl:62,rain:3.2,flow:14.5,tmp:29,user:null,hw:false,thH:75,thC:90,trend:0,page:'home',al:[{k:'a_high',v:78,s:'wa',r:0,at:'08:12'}],
+sen:[{id:'WL-01',ty:'wl',loc:'Digamarru Pond',ok:1},{id:'RN-01',ty:'rs',loc:'Canal Head',ok:1},{id:'TP-01',ty:'ts',loc:'Pond Bank',ok:1},{id:'FL-01',ty:'fs',loc:'Main Canal',ok:0}],
+log:[],range:'daily',C:{}};
+const lv=p=>p>=S.thC?'critical':p>=S.thH?'high':p>=40?'medium':'low';
+const sev=p=>p>=S.thC?'cr':p>=S.thH?'wa':'ok';
+const nm=n=>new Intl.NumberFormat(L==='te'?'te-IN':'en-IN',{maximumFractionDigits:1}).format(n);
+const now=()=>new Date().toLocaleTimeString(L==='te'?'te-IN':'en-IN');
+const $=s=>document.querySelector(s);
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3500)}
+const P=['home','dashboard','water','rain','gate','alerts','farmer','sensors','analytics'];
+const un=()=>S.al.filter(a=>!a.r).length;
+const demo=()=>`<div class="demo" role="note">${t('demo')}</div>`;
+const card=(h,b,x='')=>`<div class="card"><h3>${h}</h3><div class="big">${b}</div>${x}</div>`;
+const bg=(c,k)=>`<span class="badge ${c}">${t(k)}</span>`;
+const alT=a=>t(a.k).replace('{v}',a.k==='a_sens'?a.v:nm(a.v));
+const alList=n=>S.al.length?S.al.slice(0,n).map(a=>`<div class="al ${a.s} ${a.r?'':'un'}">${alT(a)} <small>(${a.at})</small></div>`).join(''):`<p>${t('none')}</p>`;
+function series(){const n=S.range==='daily'?24:S.range==='weekly'?7:30;const lab=[],w=[],r=[];
+for(let i=0;i<n;i++){lab.push(S.range==='daily'?i+':00':S.range==='weekly'?t('days')[i]:String(i+1));w.push(Math.round(50+22*Math.sin(i/(n/6))+((i*7)%9)));r.push(Math.max(0,+(3+3*Math.sin(i/(n/5)+1)+((i*5)%4)*.4).toFixed(1)))}
+return{lab,w,r}}
+function chart(id,lab,data,name,col){const el=document.getElementById(id);if(!el||!window.Chart)return;S.C[id]&&S.C[id].destroy();
+S.C[id]=new Chart(el,{type:id==='cr'||id==='ar'?'bar':'line',data:{labels:lab,datasets:[{label:name,data,borderColor:col,backgroundColor:col+'55',fill:true,tension:.35}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:true}}}})}
+function charts(){const s=series();
+if($('#cw'))chart('cw',s.lab,s.w,t('wlA'),'#0369a1');
+if($('#cr'))chart('cr',s.lab,s.r,t('rA'),'#16a34a');
+if($('#aw'))chart('aw',s.lab,s.w,t('wlA'),'#0369a1');
+if($('#ar'))chart('ar',s.lab,s.r,t('rA'),'#16a34a')}
+const rangeBtns=()=>['daily','weekly','monthly'].map(r=>`<button class="${S.range===r?'on':''}" onclick="setR('${r}')">${t(r)}</button>`).join(' ');
+const pages={
+home(){return`<section class="hero"><h1>${t('brand')}</h1><p>${t('tag')}</p><button class="g" onclick="go(S.user?'dashboard':'login')">${t('start')}</button></section>
+<div class="grid"><div class="card"><h3>${t('intro')}</h3><p>${t('introT')}</p></div><div class="card"><h3>${t('ben')}</h3><p>${t('benT')}</p></div></div>
+<div class="card" style="margin-bottom:12px"><h3>${t('feat')}</h3><ul><li>${t('f1')}</li><li>${t('f2')}</li><li>${t('f3')}</li><li>${t('f4')}</li></ul></div>
+<div class="card"><h3>${t('how')}</h3><div class="grid">${[1,2,3,4,5,6,7,8,9].map(i=>`<div class="step"><span style="animation-delay:${i*.2}s">${i}</span><div>${t('s'+i)}</div></div>`).join('')}</div></div>
+<p>${t('contact')}</p>`},
+dashboard(){const l=lv(S.lvl),r=S.lvl>=S.thC?'critical':S.lvl>=S.thH?'high':'low';
+return demo()+`<div class="row" style="margin-bottom:10px"><button onclick="tick(1)">${t('refresh')}</button><span>${new Date().toLocaleString(L==='te'?'te-IN':'en-IN')}</span></div><div class="grid">
+${card(t('level'),nm(S.lvl)+'%',bg(sev(S.lvl),l))}${card(t('rainfall'),nm(S.rain)+' mm/h')}${card(t('flow'),nm(S.flow)+' L/s')}${card(t('temp'),nm(S.tmp)+' °C')}
+${card(t('gstat'),'—','<small>'+t('fb')+'</small>')}${card(t('conn'),S.sen.filter(x=>x.ok).length+'/'+S.sen.length)}${card(t('risk'),bg(sev(S.lvl),r))}${card(t('sys'),t('online'))}</div>
+<div class="grid"><div class="card"><canvas id="cw"></canvas></div><div class="card"><canvas id="cr"></canvas></div></div><div class="card"><h3>${t('recent')}</h3>${alList(4)}</div>`},
+water(){const l=lv(S.lvl),tr=S.trend>.3?'▲ '+t('rising'):S.trend<-.3?'▼ '+t('falling'):'■ '+t('steady');
+return demo()+`<div class="grid"><div class="card"><div class="tank"><i style="height:${S.lvl}%"></i></div><p style="text-align:center"><b>${nm(S.lvl)}%</b> (${nm(S.lvl*3)} cm) ${bg(sev(S.lvl),l)}<br>${tr}</p></div>
+<div class="card"><h3>${t('thr')}</h3><p><label>${t('thH')} <input id="th" type="number" min="1" max="100" value="${S.thH}" style="width:80px"></label> <label>${t('thC')} <input id="tc" type="number" min="1" max="100" value="${S.thC}" style="width:80px"></label></p><button class="g" onclick="saveTh()">${t('save')}</button>
+<h3 style="margin-top:14px">${t('pred')}</h3><p>${t('predT').replace('{v}',nm(Math.min(100,S.lvl+S.trend*6+4)))}</p></div></div>
+<div class="row" style="margin-bottom:8px">${rangeBtns()} <button onclick="tick(1)">${t('refresh')}</button></div><div class="card"><canvas id="cw"></canvas></div>`},
+rain(){return demo()+`<div class="grid">${card(t('rainfall'),nm(S.rain)+' mm/h')}${card(t('daily'),'18.4 mm')}${card(t('weekly'),'52 mm')}${card(t('monthly'),'141 mm')}</div><div class="row" style="margin-bottom:8px">${rangeBtns()}</div><div class="card"><canvas id="cr"></canvas></div><p>${t('fcast')}</p>`},
+gate(){return demo()+`<div class="grid">${card(t('gstat'),'—','<small>'+t('fb')+'</small>')}<div class="card"><h3>${t('mode')}</h3><div class="row"><button class="${S.mode!=='manual'?'on':''}" onclick="S.mode='auto';render()">${t('auto')}</button><button class="${S.mode==='manual'?'on':''}" onclick="S.mode='manual';render()">${t('manual')}</button></div></div></div>
+<div class="row" style="margin-bottom:12px"><button class="g" onclick="cmd('open')">${t('open')}</button><button onclick="cmd('close')">${t('close')}</button><button class="r" onclick="cmd('estop')">${t('estop')}</button></div>
+<div class="card"><h3>${t('log')}</h3>${S.log.length?S.log.map(x=>`<div class="al wa">${t('lb')}: ${t(x.c)} <small>(${x.at})</small></div>`).join(''):`<p>${t('none')}</p>`}</div>`},
+alerts(){return`<div class="row" style="margin-bottom:10px"><b>${un()} ${t('unread')}</b><button onclick="S.al.forEach(a=>a.r=1);render()">${t('markRead')}</button><button class="r" onclick="if(confirm(t('clear')+'?')){S.al=[];render()}">${t('clear')}</button></div><div class="card">${alList(50)}</div><p>${t('sms')}</p>`},
+farmer(){const l=S.lvl>=S.thC?['cr','danger','🔴']:S.lvl>=S.thH?['wa','watch','🟠']:['ok','safe','🟢'];
+return demo()+`<div class="card" style="text-align:center"><h3>${t('farmerQ')}</h3><div class="tank"><i style="height:${S.lvl}%"></i></div><div class="big">${nm(S.lvl)}%</div></div><div class="al ${l[0]}" style="font-size:1.3rem;margin:12px 0">${l[2]} ${t(l[1])}</div><div class="grid">${card(t('rainfall'),nm(S.rain)+' mm/h')}</div><div class="card"><h3>${t('alerts')}</h3>${alList(3)}</div>`},
+sensors(){return demo()+`<div class="card sc"><table><tr><th>${t('id')}</th><th>${t('type')}</th><th>${t('loc')}</th><th>${t('status')}</th><th></th></tr>${S.sen.map((s,i)=>`<tr><td>${s.id}</td><td>${t(s.ty)}</td><td>${s.loc}</td><td>${s.ok?bg('ok','ok'):bg('cr','offline')}</td><td><button class="r" onclick="delS(${i})">${t('del')}</button></td></tr>`).join('')}</table></div>
+<div class="card" style="margin-top:12px"><h3>${t('add')}</h3><div class="row"><input id="si" placeholder="${t('id')}"><select id="sy">${['wl','rs','ts','fs'].map(k=>`<option value="${k}">${t(k)}</option>`).join('')}</select><input id="sl" placeholder="${t('loc')}"><button class="g" onclick="addS()">${t('add')}</button></div></div>`},
+analytics(){const s=series();const csv='time,water_pct,rain_mm\n'+s.lab.map((l,i)=>[l,s.w[i],s.r[i]].join(',')).join('\n');S.csv=csv;
+return demo()+`<div class="row" style="margin-bottom:8px">${rangeBtns()} <button class="g" onclick="csvDl()">${t('csv')}</button><button onclick="pdf()">${t('pdf')}</button><button class="o" onclick="pdf()">${t('print')}</button></div><div class="grid"><div class="card"><canvas id="aw"></canvas></div><div class="card"><canvas id="ar"></canvas></div></div><div id="csvb"></div>`},
+login(){return`<div class="card" style="max-width:360px;margin:auto"><h3>${t('login')}</h3><p><input id="lu" placeholder="${t('user')}" style="width:100%" value="admin"></p><p><input id="lp" type="password" placeholder="${t('pass')}" style="width:100%"></p><button class="g" onclick="doLogin()">${t('login')}</button><p><small>Demo only: admin / admin123. Real auth runs on the Flask backend.</small></p></div>`}};
+function render(){document.body.className=L;document.documentElement.lang=L;
+$('#hd').innerHTML=`<b>🌾 ${t('brand')}</b><div class="row"><button class="${L==='te'?'on':''}" onclick="setL('te')">తెలుగు</button><button class="${L==='en'?'on':''}" onclick="setL('en')">ENGLISH</button><button class="o" style="color:#fff" onclick="go('alerts')" aria-label="${t('alerts')}">🔔 ${un()}</button>${S.user?`<span>👤 ${S.user}</span><button class="o" style="color:#fff" onclick="S.user=null;go('home')">${t('logout')}</button>`:`<button onclick="go('login')">${t('login')}</button>`}</div>`;
+$('#nv').innerHTML=P.map(p=>`<a href="#${p}" class="${S.page===p?'on':''}">${t(p)}</a>`).join('');
+$('#app').innerHTML=pages[S.page]();$('#ft').textContent=t('footer');charts()}
+function go(p){location.hash=p}
+function route(){const p=location.hash.slice(1);S.page=pages[p]?p:'home';render();scrollTo(0,0)}
+function setL(l){L=l;try{localStorage.lang=l}catch(e){}render()}
+function setR(r){S.range=r;render()}
+function saveTh(){const h=+$('#th').value,c=+$('#tc').value;if(!(h>=1&&c<=100&&h<c))return toast(t('bad'));S.thH=h;S.thC=c;toast(t('saved'));render()}
+function cmd(c){if(!S.user)return toast(t('needLogin'));if(!confirm(t('confirm')))return;
+if(!S.hw){S.log.unshift({c,at:now()});toast(t('noHw'));render();return}}
+function doLogin(){if($('#lu').value==='admin'&&$('#lp').value==='admin123'){S.user='admin';toast(t('hello'));go('dashboard')}else toast(t('wrong'))}
+function addS(){const i=$('#si').value.trim(),l=$('#sl').value.trim();if(!i||!l)return toast(t('req'));S.sen.push({id:i,ty:$('#sy').value,loc:l,ok:0});toast(t('added'));render()}
+function delS(i){if(!confirm(t('del')+'?'))return;S.sen.splice(i,1);toast(t('deleted'));render()}
+function csvDl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([S.csv],{type:'text/csv'}));a.download='report-'+L+'.csv';a.click()}catch(e){}
+$('#csvb').innerHTML=`<div class="card"><h3>${t('csvBox')}</h3><textarea rows="8" style="width:100%">${S.csv}</textarea></div>`}
+function pdf(){toast(t('pdfN'));try{print()}catch(e){}}
+function tick(m){S.trend=(Math.random()-.45)*1.2;S.lvl=Math.max(5,Math.min(99,S.lvl+S.trend));S.rain=Math.max(0,S.rain+(Math.random()-.5));S.flow=Math.max(0,S.flow+(Math.random()-.5));
+const l=lv(S.lvl);if((l==='high'||l==='critical')&&Math.random()<(m?1:.3)){S.al.unshift({k:l==='critical'?'a_crit':'a_high',v:S.lvl,s:l==='critical'?'cr':'wa',r:0,at:now()});S.al=S.al.slice(0,50)}
+if(S.rain>8&&Math.random()<.3)S.al.unshift({k:'a_rain',v:S.rain,s:'wa',r:0,at:now()});
+if(!document.activeElement||!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))render()}
+addEventListener('hashchange',route);setInterval(()=>{if(S.page==='dashboard'||S.page==='water'||S.page==='farmer')tick(0)},6000);route();
+</script></body></html>
